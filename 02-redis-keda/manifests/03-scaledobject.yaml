@@ -1,0 +1,23 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: worker
+  namespace: queue
+spec:
+  scaleTargetRef:
+    name: worker
+  pollingInterval: 5      # 默认 30 秒，练习里调快，方便看 0 到 1
+  cooldownPeriod: 60      # 默认 300 秒；只管缩到 0 这一步。要大于 worker 的租约 20 秒
+  minReplicaCount: 0
+  maxReplicaCount: 10
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:
+          stabilizationWindowSeconds: 30   # 默认 300 秒，练习里调短
+  triggers:
+    - type: redis
+      metadata:
+        address: redis.queue.svc.cluster.local:6379
+        listName: tasks
+        listLength: "5"     # 目标：平均每个 pod 摊 5 个排队任务

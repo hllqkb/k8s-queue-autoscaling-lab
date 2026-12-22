@@ -1,0 +1,29 @@
+# 两个 pod 都用 nodeSelector 指到 GPU 池，区别只有容忍。
+apiVersion: v1
+kind: Pod
+metadata:
+  name: no-toleration
+  namespace: lab
+spec:
+  nodeSelector:
+    pool: gpu
+  containers:
+    - name: pause
+      image: registry.k8s.io/pause:3.10
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: with-toleration
+  namespace: lab
+spec:
+  nodeSelector:
+    pool: gpu
+  tolerations:
+    - key: pool
+      operator: Equal
+      value: gpu
+      effect: NoSchedule
+  containers:
+    - name: pause
+      image: registry.k8s.io/pause:3.10

@@ -1,0 +1,41 @@
+# 假 GPU：example.com/gpu 是手工登记到节点上的扩展资源，没有真卡，只练调度。
+# 每个工作节点登记 4 张，共 8 张。两个低优先级 pod 各要 3 张，每台剩 1 张。
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: lab-low
+value: 100
+globalDefault: false
+description: 练习用，低优先级
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: lab-high
+value: 1000
+globalDefault: false
+description: 练习用，高优先级，会抢占低优先级
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: train-low
+  namespace: lab
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: train-low
+  template:
+    metadata:
+      labels:
+        app: train-low
+    spec:
+      priorityClassName: lab-low
+      terminationGracePeriodSeconds: 5
+      containers:
+        - name: pause
+          image: registry.k8s.io/pause:3.10
+          resources:
+            limits:
+              example.com/gpu: 3

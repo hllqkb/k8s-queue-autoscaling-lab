@@ -1,0 +1,32 @@
+# 不写 replicas：副本数交给 KEDA（或基线实验里手动 scale），写了每次 apply 都会把它改回去。
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  namespace: queue
+spec:
+  selector:
+    matchLabels:
+      app: worker
+  template:
+    metadata:
+      labels:
+        app: worker
+    spec:
+      # 要比单个任务的时长（5 秒）加一次阻塞取任务（2 秒）长，缩容时才来得及做完。
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: worker
+          image: queue-worker:dev
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: REDIS_URL
+              value: redis://redis:6379/0
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+          resources:
+            requests:
+              cpu: 20m
+              memory: 48Mi

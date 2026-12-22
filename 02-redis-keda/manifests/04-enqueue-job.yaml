@@ -1,0 +1,20 @@
+# 用 kubectl create，不用 apply：generateName 每次生成新名字。
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: enqueue-
+  namespace: queue
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: enqueue
+          image: queue-worker:dev
+          imagePullPolicy: IfNotPresent
+          command: ["python", "enqueue.py", "--count", "60", "--seconds", "5"]
+          env:
+            - name: REDIS_URL
+              value: redis://redis:6379/0

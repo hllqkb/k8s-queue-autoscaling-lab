@@ -1,0 +1,30 @@
+# 在 Actions 页面手动点 Run workflow。
+name: kind-lab
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  keda:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./install-tools.sh
+      - run: ./02-redis-keda/setup.sh
+      - run: ./02-redis-keda/experiment.sh fixed1
+      - run: ./02-redis-keda/experiment.sh fixed5
+      - run: ./02-redis-keda/experiment.sh keda
+      - name: 把三轮结果写到页面上
+        if: always()
+        run: |
+          for m in fixed1 fixed5 keda; do
+            if [ -f "02-redis-keda/out/$m/summary.md" ]; then
+              { echo "## $m"; cat "02-redis-keda/out/$m/summary.md"; echo; } >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: kind-lab-out
+          path: 02-redis-keda/out
