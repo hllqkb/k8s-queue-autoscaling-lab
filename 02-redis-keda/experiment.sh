@@ -19,6 +19,14 @@ case "$mode" in
   keda)   want=0 ;;
   *) echo "不认识的模式：$mode"; exit 1 ;;
 esac
+# 先清到 0，等旧 pod 真的退完再开始。正在退出的 worker 还会取任务，会把上一轮的人手算进这一轮。
+k -n queue scale deploy/worker --replicas=0
+for _ in $(seq 1 60); do
+  left="$(k -n queue get pod -l app=worker -o name)"
+  [ -z "$left" ] && break
+  sleep 1
+done
+[ -z "$left" ] || { echo "旧的 worker 60 秒还没退完：$left"; exit 1; }
 k -n queue scale deploy/worker --replicas="$want"
 k -n queue rollout status deploy/worker --timeout=120s
 if [ "$mode" = keda ]; then

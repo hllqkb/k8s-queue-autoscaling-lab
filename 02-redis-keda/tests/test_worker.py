@@ -94,8 +94,10 @@ def test_report_numbers() -> None:
         {"elapsed": 15, "queue": 0, "desired": 0, "ready": 0, "done": 2},
     ]
     assert replica_seconds(timeline) == 20
-    results = [{"id": "a", "enqueued_at": 0, "started_at": 5, "finished_at": 10}]
-    assert summarize(results, timeline, expected=2)["丢失数"] == 1
+    results = [{"id": "a", "enqueued_at": 0, "started_at": 5, "finished_at": 10, "worker": "w1"}]
+    summary = summarize(results, timeline, expected=2)
+    assert summary["丢失数"] == 1
+    assert summary["干过活的 worker 数"] == 1
 
 
 def test_simulation_fixed_replicas_matches_hand_math() -> None:

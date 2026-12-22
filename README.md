@@ -9,7 +9,7 @@
 
 ## 怎么跑
 
-**GitHub Actions**：在 Actions 页面点 kind-lab、Run workflow，跑完下载 `kind-lab-out`，里面有三轮的表和图。只跑第二个练习。
+**GitHub Actions**：在 Actions 页面点 kind-lab、Run workflow，跑完下载三个 `kind-lab-out-` 开头的包，里面是三种开法的表和图。只跑第二个练习。
 
 **Codespaces 或 Linux 机器**（要有 Docker）：
 

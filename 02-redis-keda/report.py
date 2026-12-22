@@ -33,6 +33,7 @@ def summarize(results: list[dict], timeline: list[dict[str, float]], expected: i
         "排队 P95 秒": round(percentile(waits, 95), 1),
         "全部做完用时 秒": round(max(r["finished_at"] for r in results) - first, 1),
         "最多就绪副本": int(max(t["ready"] for t in timeline)),
+        "干过活的 worker 数": len({r["worker"] for r in results}),
         "pod 秒数": round(replica_seconds(timeline)),
     }
 
